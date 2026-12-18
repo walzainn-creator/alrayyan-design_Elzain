@@ -4,7 +4,7 @@
    مهم: كل تطبيقات walzainn-creator.github.io تتشارك نفس ذاكرة المتصفح،
    لذلك هذا الملف يحذف ذاكرته القديمة فقط ولا يلمس ذاكرة أي تطبيق آخر. */
 const PREFIX = "rayyan-";                 // بادئة خاصة بهذا التطبيق فقط
-const CACHE = "rayyan-v2";                   // ملفات التطبيق (غيّر الرقم عند كل تحديث)
+const CACHE = "rayyan-v3";                   // ملفات التطبيق (غيّر الرقم عند كل تحديث)
 const RT = "rayyan-fonts";                         // المكتبات والخطوط الخارجية
 const KEEP = [CACHE, RT].concat([]);
 const CORE = ["./", "./index.html", "./style.css", "./lib.js", "./engine.js", "./templates.js", "./app.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
@@ -88,7 +88,7 @@ async function local(e, req) {
 
 async function external(req) {
   const c = await caches.open(RT);
-  const hit = await c.match(req);
+  const hit = (await c.match(req, { ignoreVary: true })) || (await c.match(req.url, { ignoreVary: true }));
   if (hit) return hit;
   try {
     const res = await fetch(req);
@@ -123,3 +123,44 @@ self.addEventListener('fetch', e => {
 });
 
 function special(e, req, url) { return null; }
+
+/* ============ تجهيز كامل للعمل بدون إنترنت (الخطوط العربية والإنجليزية) ============ */
+async function warmFonts(urls) {
+  const r = await caches.open(RT);
+  const want = /\/\*\s*(arabic|latin)\s*\*\//;            // نحفظ الحروف العربية واللاتينية فقط لتوفير المساحة
+  for (const u of urls) {
+    try {
+      let css = await r.match(u, { ignoreVary: true });
+      if (!css) {
+        const res = await fetch(u, { mode: 'cors' });
+        if (!res.ok) continue;
+        await r.put(u, res.clone()); css = res;
+      }
+      const text = await css.clone().text().catch(() => '');
+      const blocks = text.split('@font-face');
+      const prev = [''].concat(blocks.slice(0, -1));
+      const files = [];
+      blocks.forEach((b, i) => {
+        const m = b.match(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/);
+        if (m && (!text.includes('/*') || want.test(prev[i].slice(-40)) || want.test(b.slice(0, 40)))) files.push(m[1]);
+      });
+      await Promise.all(files.map(async f => {
+        try { if (await r.match(f, { ignoreVary: true })) return;
+              const fr = await fetch(f, { mode: 'cors' }); if (fr.ok) await r.put(f, fr); } catch (_) {}
+      }));
+    } catch (_) {}
+  }
+}
+
+self.addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.type !== 'warm') return;
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    for (const u of CORE) if (!(await c.match(u))) { try { const res = await fetch(u, { cache: 'reload' }); if (res.ok) await c.put(u, res); } catch (_) {} }
+    await warmFonts(d.fonts || []);
+    let ok = true;
+    for (const u of CORE) if (!(await c.match(u))) ok = false;
+    const src = e.source; if (src && src.postMessage) src.postMessage({ type: ok ? 'offline-ready' : 'offline-partial' });
+  })());
+});

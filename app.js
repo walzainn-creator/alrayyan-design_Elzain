@@ -1000,7 +1000,23 @@ $('#btnInstall').onclick = async () => {
   modal('تثبيت التطبيق على الآيفون', h('div', { class: 'note', style: { fontSize: '14px' }, html: '1) اضغط زر <b>المشاركة</b> في أسفل سفاري.<br>2) اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.<br>3) اضغط <b>إضافة</b> — سيظهر التطبيق مع باقي تطبيقاتك ويعمل بدون إنترنت.' }), [['فهمت', 'btn-gold', 1]]);
 };
 window.addEventListener('appinstalled', () => { $('#btnInstall').classList.add('hidden'); toast('تم تثبيت التطبيق ✓'); });
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => { });
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => { });
+  navigator.serviceWorker.addEventListener('message', ev => {
+    const d = ev.data || {};
+    if (d.type === 'offline-ready') {
+      let seen = false; try { seen = localStorage.getItem('rayyan-offline-ok') === '3'; localStorage.setItem('rayyan-offline-ok', '3'); } catch (_) { }
+      if (!seen) toast('✓ التطبيق محفوظ على جهازك ويعمل الآن بدون إنترنت');
+    }
+  });
+  // بعد اكتمال الفتح: احفظ كل الملفات والخطوط على الجهاز
+  const warm = () => navigator.serviceWorker.ready.then(reg => {
+    if (navigator.onLine === false) return;
+    const sw = reg.active || navigator.serviceWorker.controller;
+    sw && sw.postMessage({ type: 'warm', fonts: LIB.fonts.map(LIB.fontURL) });
+  }).catch(() => { });
+  if (document.readyState === 'complete') setTimeout(warm, 2500); else addEventListener('load', () => setTimeout(warm, 2500));
+}
 
 /* ================= البداية ================= */
 (function boot() {

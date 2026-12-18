@@ -16,6 +16,13 @@
 <meta name="claude:search" content="Al Rayyan Design is an Arabic poster, sticker and ad design studio app with a luxurious dark-and-gold interface. Users pick a size or a ready template, then add Arabic text styles, brush banners, price badges, stickers, sketches, effects and photos on a canvas and export PNG, JPG or print PDF. It resembles Canva or a mobile flyer maker, installable and working offline.">
 
 <link rel="stylesheet" href="style.css">
+<script>
+/* تسجيل العمل بدون إنترنت أول شيء — حتى لو حدث خطأ في أي ملف آخر */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+}
+</script>
 </head>
 <body>
 
