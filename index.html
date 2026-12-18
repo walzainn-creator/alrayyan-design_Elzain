@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#08080c">
+<meta name="description" content="الريان للتصميم — استوديو تصميم الإعلانات والملصقات والاستيكرات. تصميم Wail Elzain">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الريان للتصميم">
+<title>الريان للتصميم</title>
+<meta name="claude:search" content="Al Rayyan Design is an Arabic poster, sticker and ad design studio app with a luxurious dark-and-gold interface. Users pick a size or a ready template, then add Arabic text styles, brush banners, price badges, stickers, sketches, effects and photos on a canvas and export PNG, JPG or print PDF. It resembles Canva or a mobile flyer maker, installable and working offline.">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- شاشة البداية مع التوقيع -->
+<div id="splash">
+  <div class="sp-glow"></div>
+  <div class="sp-particles"></div>
+  <div class="sp-center">
+    <div class="emblem">
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <defs>
+          <linearGradient id="gg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#8a6d1d"/><stop offset=".3" stop-color="#f7e7a1"/>
+            <stop offset=".55" stop-color="#d4af37"/><stop offset=".8" stop-color="#fff3c4"/><stop offset="1" stop-color="#9c7a22"/>
+          </linearGradient>
+        </defs>
+        <circle class="em-ring" cx="100" cy="100" r="92" fill="none" stroke="url(#gg)" stroke-width="2.5"/>
+        <g class="em-spin"><circle cx="100" cy="100" r="80" fill="none" stroke="url(#gg)" stroke-width="1" stroke-dasharray="2 7" opacity=".8"/></g>
+        <path class="em-diamond" d="M100 28 L172 100 L100 172 L28 100 Z" fill="none" stroke="url(#gg)" stroke-width="1.6"/>
+        <path class="em-diamond d2" d="M100 40 L160 100 L100 160 L40 100 Z" fill="rgba(212,175,55,.06)" stroke="url(#gg)" stroke-width=".8"/>
+      </svg>
+      <div class="em-letter">ر</div>
+    </div>
+    <h1 class="sp-title gold-text">الريان للتصميم</h1>
+    <div class="sp-sub">AL RAYYAN · DESIGN STUDIO</div>
+  </div>
+  <div class="signature">
+    <span class="sig-line"></span>
+    <div class="sig-text" id="sigText">DESIGNED BY WAIL ELZAIN</div>
+    <span class="sig-line"></span>
+  </div>
+</div>
+
+<!-- الرئيسية -->
+<div id="home" class="view">
+  <header class="h-top">
+    <div class="brand">
+      <div class="mini-emblem"><span>ر</span></div>
+      <div class="brand-t"><b class="gold-text">الريان للتصميم</b><small>استوديو الإعلانات والملصقات</small></div>
+    </div>
+    <button id="btnInstall" class="btn-ghost sm hidden">⤓ تثبيت التطبيق</button>
+  </header>
+
+  <section class="hero">
+    <div class="hero-shine"></div>
+    <h2>صمّم إعلانك الفاخر<br><span class="gold-text">بلمسة احترافية</span></h2>
+    <p>قوالب جاهزة، أكثر من 25 خطاً عربياً وإنجليزياً، ملصقات، اسكتشات، زخارف وتأثيرات — ويعمل بدون إنترنت.</p>
+    <div class="hero-btns">
+      <button class="btn-gold" id="btnNew">＋ تصميم جديد</button>
+      <button class="btn-ghost" id="btnOpenFile">فتح ملف مشروع</button>
+    </div>
+    <div class="hero-stats"><span><b id="stTpl">12</b> قالب</span><span><b>27</b> خط</span><span><b id="stEl">300+</b> عنصر</span></div>
+  </section>
+
+  <h3 class="sec">مقاسات جاهزة</h3>
+  <div id="sizeGrid" class="size-grid"></div>
+
+  <h3 class="sec">قوالب جاهزة <small>اضغط للتعديل عليها</small></h3>
+  <div id="tplRow" class="tpl-grid"></div>
+
+  <h3 class="sec">مشاريعي <small>تُحفظ تلقائياً على جهازك</small></h3>
+  <div id="projGrid" class="proj-grid"></div>
+
+  <footer class="home-sig">
+    <div class="hs-line"></div>
+    <div class="hs-t">DESIGNED BY <b class="gold-text">WAIL ELZAIN</b></div>
+    <small>تصميم Wail Elzain</small>
+  </footer>
+</div>
+
+<!-- المحرر -->
+<div id="editor" class="view hidden">
+  <header class="e-top">
+    <button class="ib" id="eBack" title="رجوع"></button>
+    <input id="eName" class="e-name" maxlength="40" aria-label="اسم التصميم">
+    <div class="e-actions">
+      <button class="ib" id="eUndo" title="تراجع"></button>
+      <button class="ib" id="eRedo" title="إعادة"></button>
+      <button class="ib" id="eLayers" title="الطبقات"></button>
+      <button class="btn-gold sm" id="eExport">تصدير</button>
+    </div>
+  </header>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="zoomCtl"><button data-z="in">+</button><button data-z="fit">⤢</button><button data-z="out">−</button></div>
+    <button id="drawDone" class="btn-gold sm hidden">✓ إنهاء الرسم</button>
+    <div id="zoomLbl"></div>
+  </div>
+  <div id="ctxBar" class="hidden"></div>
+  <nav id="dock"></nav>
+</div>
+
+<!-- لوحة سفلية -->
+<div id="sheet">
+  <div class="sh-head"><span class="sh-grab"></span><b id="shTitle"></b><button class="ib sm" id="shClose"></button></div>
+  <div id="shBody"></div>
+</div>
+
+<div id="modal" class="hidden"><div class="m-box"><h4 id="mTitle"></h4><div id="mBody"></div><div id="mBtns"></div></div></div>
+<div id="toast"></div>
+<input type="file" id="fileImg" accept="image/*" hidden>
+<input type="file" id="fileProj" accept=".rayyan,.json,application/json" hidden>
+
+<script src="lib.js"></script>
+<script src="engine.js"></script>
+<script src="templates.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
