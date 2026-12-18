@@ -4,7 +4,7 @@
    مهم: كل تطبيقات walzainn-creator.github.io تتشارك نفس ذاكرة المتصفح،
    لذلك هذا الملف يحذف ذاكرته القديمة فقط ولا يلمس ذاكرة أي تطبيق آخر. */
 const PREFIX = "rayyan-";                 // بادئة خاصة بهذا التطبيق فقط
-const CACHE = "rayyan-v3";                   // ملفات التطبيق (غيّر الرقم عند كل تحديث)
+const CACHE = "rayyan-v4";                   // ملفات التطبيق (غيّر الرقم عند كل تحديث)
 const RT = "rayyan-fonts";                         // المكتبات والخطوط الخارجية
 const KEEP = [CACHE, RT].concat([]);
 const CORE = ["./", "./index.html", "./style.css", "./lib.js", "./engine.js", "./templates.js", "./app.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
@@ -154,6 +154,14 @@ async function warmFonts(urls) {
 
 self.addEventListener('message', e => {
   const d = e.data || {};
+  if (d.type === 'status') {
+    e.waitUntil((async () => {
+      const c = await caches.open(CACHE); let ok = true;
+      for (const u of CORE) if (!(await c.match(u))) ok = false;
+      const src = e.source; if (src && src.postMessage) src.postMessage({ type: ok ? 'offline-ready' : 'offline-partial' });
+    })());
+    return;
+  }
   if (d.type !== 'warm') return;
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);

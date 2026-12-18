@@ -1016,6 +1016,30 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     sw && sw.postMessage({ type: 'warm', fonts: LIB.fonts.map(LIB.fontURL) });
   }).catch(() => { });
   if (document.readyState === 'complete') setTimeout(warm, 2500); else addEventListener('load', () => setTimeout(warm, 2500));
+
+  // مؤشر واضح: هل التطبيق محفوظ ويعمل بدون إنترنت؟
+  let offOk = false;
+  const offEl = $('#offState');
+  const setOff = (cls, msg) => { if (offEl) { offEl.className = 'off-state ' + cls; offEl.textContent = msg; } };
+  navigator.serviceWorker.addEventListener('message', ev => {
+    const d = ev.data || {};
+    if (d.type === 'offline-ready' && navigator.serviceWorker.controller) {
+      offOk = true; setOff('ok', '✓ التطبيق محفوظ على جهازك — يعمل الآن بدون إنترنت');
+      setTimeout(() => offEl && offEl.classList.add('hidden'), 6000);
+    }
+  });
+  const check = () => {
+    if (offOk) return;
+    const c = navigator.serviceWorker.controller;
+    if (c) c.postMessage({ type: 'status' });
+    else if (navigator.onLine === false) setOff('bad', '⚠ التطبيق لم يُحفظ بعد. افتحه مرة والإنترنت متصل وانتظر ظهور العلامة الخضراء ✓');
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', check);
+  setTimeout(check, 1200);
+  const iv = setInterval(() => { if (offOk) clearInterval(iv); else check(); }, 2500);
+} else {
+  const offEl = $('#offState');
+  if (offEl) { offEl.className = 'off-state bad'; offEl.textContent = '⚠ هذا المتصفح لا يدعم العمل بدون إنترنت — افتح الرابط من Google Chrome وثبّته منه'; }
 }
 
 /* ================= البداية ================= */
